@@ -40,8 +40,39 @@ Then open http://127.0.0.1:8000/docs for interactive API documentation.
 pytest -v
 ```
 
+## Deployment on AWS
+The API is deployed and tested on an **Amazon EC2** instance.
+
+| Item | Setup |
+|---|---|
+| Compute | EC2 t3.micro, Ubuntu 26.04 LTS (Free plan) |
+| Region | us-east-2 (Ohio) |
+| Access | SSH with a key pair; key file kept local and never committed |
+| Network | Security group allows SSH and port 8000 from my own IP only (/32), not the whole internet |
+| Cost control | Zero-spend budget alert; instance stopped when not in use |
+
+**Steps**
+1. Launched the EC2 instance and connected over SSH.
+2. Installed Python, created a virtual environment and installed the requirements.
+3. Started the API so it listens on all interfaces:
+   ```bash
+   uvicorn main:app --host 0.0.0.0 --port 8000
+   ```
+4. Opened `http://<public-ip>:8000/docs` from my laptop and ran the full ticket workflow.
+
+### Screenshots
+Public IP and a test email address are blacked out.
+
+| | |
+|---|---|
+| **API documentation served from EC2** | ![API docs](screenshots/01-api-docs.png) |
+| **Health check against the EC2 public IP (200 OK)** | ![Health check](screenshots/03-health-check-aws.png) |
+| **Critical ticket auto-escalated on creation** | ![Escalated ticket](screenshots/02-critical-auto-escalated.png) |
+| **Ticket assigned and resolved** | ![Resolved ticket](screenshots/04-resolved-ticket.png) |
+
 ## Roadmap
+- Run the API as a systemd service so it restarts on reboot
+- CloudWatch alarm on instance health
 - Email format validation
 - Work-note comments on tickets
 - Average resolution time in `/stats`
-- Deploy to AWS (Lambda, API Gateway, DynamoDB)
